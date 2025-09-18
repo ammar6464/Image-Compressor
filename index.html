@@ -1,0 +1,107 @@
+. index.html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Image Compressor Tool</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>Image Compressor</h1>
+    <p>Select an image to compress it instantly.</p>
+    
+    <input type="file" id="imageInput" accept="image/*" />
+    <div id="status"></div>
+
+    <a id="downloadLink" style="display: none;" download="compressed-image.jpg">Download Compressed Image</a>
+  </div>
+
+  <!-- Image compression library via CDN -->
+  <script src="https://unpkg.com/browser-image-compression@latest/dist/browser-image-compression.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
+ 
+body {
+  font-family: Arial, sans-serif;
+  background: #f2f2f2;
+  padding: 20px;
+  margin: 0;
+}
+
+.container {
+  max-width: 500px;
+  background: white;
+  padding: 30px;
+  margin: auto;
+  box-shadow: 0 0 10px rgba(0,0,0,0.1);
+  border-radius: 10px;
+  text-align: center;
+}
+
+h1 {
+  color: #333;
+}
+
+input[type="file"] {
+  margin-top: 20px;
+}
+
+#status {
+  margin-top: 20px;
+  color: #555;
+}
+
+#downloadLink {
+  display: inline-block;
+  margin-top: 20px;
+  padding: 10px 20px;
+  background: #007BFF;
+  color: white;
+  text-decoration: none;
+  border-radius: 5px;
+}
+
+#downloadLink:hover {
+  background: #0056b3;
+}
+
+@media (max-width: 600px) {
+  .container {
+    padding: 20px;
+  }
+}
+
+ 
+const imageInput = document.getElementById('imageInput');
+const statusDiv = document.getElementById('status');
+const downloadLink = document.getElementById('downloadLink');
+
+imageInput.addEventListener('change', async (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  statusDiv.textContent = 'Compressing image, please wait...';
+  downloadLink.style.display = 'none';
+
+  const options = {
+    maxSizeMB: 1,          // Max size in MB
+    maxWidthOrHeight: 1024, // Resize if larger
+    useWebWorker: true
+  };
+
+  try {
+    const compressedFile = await imageCompression(file, options);
+    const compressedBlobUrl = URL.createObjectURL(compressedFile);
+
+    downloadLink.href = compressedBlobUrl;
+    downloadLink.download = `compressed-${file.name}`;
+    downloadLink.style.display = 'inline-block';
+    statusDiv.textContent = `Compression successful! Original: ${(file.size / 1024).toFixed(1)} KB → Compressed: ${(compressedFile.size / 1024).toFixed(1)} KB`;
+  } catch (error) {
+    console.error(error);
+    statusDiv.textContent = 'Error compressing image.';
+  }
+});
